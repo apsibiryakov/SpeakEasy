@@ -1,0 +1,195 @@
+[
+  {
+    "code": "yes",
+    "title": "Да",
+    "speech": "Да"
+  },
+  {
+    "code": "no",
+    "title": "Нет",
+    "speech": "Нет"
+  },
+  {
+    "code": "want",
+    "title": "Хочу",
+    "speech": "Хочу",
+    "children": [
+      {
+        "code": "sleep",
+        "title": "Спать",
+        "speech": "Спать"
+      },
+      {
+        "code": "bath",
+        "title": "Купаться",
+        "speech": "Купаться"
+      },
+      {
+        "code": "toilet",
+        "title": "Туалет",
+        "speech": "Мне нужно в туалет"
+      },
+      {
+        "code": "play",
+        "title": "Играть",
+        "speech": "Играть",
+        "children": [
+          {
+            "code": "hide_and_seek",
+            "title": "Прятки",
+            "speech": "Прятки"
+          },
+          {
+            "code": "draw",
+            "title": "Рисовать",
+            "speech": "Рисовать"
+          },
+          {
+            "code": "bear",
+            "title": "Медведь",
+            "speech": "У медведя во бору"
+          },
+          {
+            "code": "paints",
+            "title": "Краски",
+            "speech": "Краски"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "walk",
+    "title": "Гулять",
+    "speech": "Гулять",
+    "children": [
+      {
+        "code": "playroom",
+        "title": "Игровая комната",
+        "speech": "Игровая"
+      },
+      {
+        "code": "playground",
+        "title": "Детская площадка",
+        "speech": "Площадка"
+      },
+      {
+        "code": "park",
+        "title": "Парк",
+        "speech": "Парк"
+      },
+      {
+        "code": "cafe",
+        "title": "Кафе",
+        "speech": "Кафе"
+      },
+      {
+        "code": "slide",
+        "title": "Горка",
+        "speech": "Горка"
+      }
+    ]
+  },
+  {
+    "code": "food",
+    "title": "Еда",
+    "speech": "Еда",
+    "children": [
+      {
+        "code": "soup",
+        "title": "Суп",
+        "speech": "Суп"
+      },
+      {
+        "code": "salad",
+        "title": "Салат",
+        "speech": "Салат"
+      },
+      {
+        "code": "water",
+        "title": "Вода",
+        "speech": "Вода"
+      },
+      {
+        "code": "sausage",
+        "title": "Сосиска",
+        "speech": "Сосиска"
+      },
+      {
+        "code": "bread",
+        "title": "Хлеб",
+        "speech": "Хлеб"
+      },
+      {
+        "code": "tomato",
+        "title": "Помидор",
+        "speech": "Помидор"
+      },
+      {
+        "code": "banana",
+        "title": "Банан",
+        "speech": "Банан"
+      },
+      {
+        "code": "juice",
+        "title": "Сок",
+        "speech": "Сок"
+      }
+    ]
+  },
+  {
+    "code": "people_animals",
+    "title": "Люди и животные",
+    "speech": "Люди и животные",
+    "children": [
+      {
+        "code": "me",
+        "title": "Я",
+        "speech": "Я",
+        "isActive": true
+      },
+      {
+        "code": "mom",
+        "title": "Мама",
+        "speech": "Мама",
+        "isActive": true
+      },
+      {
+        "code": "dad",
+        "title": "Папа",
+        "speech": "Папа",
+        "isActive": true
+      },
+      {
+        "code": "brother",
+        "title": "Брат",
+        "speech": "Брат",
+        "isActive": false
+      },
+      {
+        "code": "sister",
+        "title": "Сестра",
+        "speech": "Сестра",
+        "isActive": false
+      },
+      {
+        "code": "doctor",
+        "title": "Врач",
+        "speech": "Врач",
+        "isActive": false
+      },
+      {
+        "code": "teacher",
+        "title": "Воспитатель",
+        "speech": "Воспитатель",
+        "isActive": false
+      },
+      {
+        "code": "dog",
+        "title": "Собака",
+        "speech": "Собака",
+        "isActive": false
+      }
+    ]
+  }
+]

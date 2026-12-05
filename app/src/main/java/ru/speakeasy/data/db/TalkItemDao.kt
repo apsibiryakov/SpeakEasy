@@ -56,6 +56,12 @@ interface TalkItemDao {
     @Query("select talk_items.* from talk_items where parentId is null")
     suspend fun getRootItemsOnce(): List<TalkItemEntity>
 
+    @Query("select exists (select 'x' from talk_items where code = :code and id != :excludeId)")
+    suspend fun isCodeExists(code: String, excludeId: Long = 0): Boolean
+
+    @Query("update talk_items set code = :code where id = :id")
+    suspend fun updateItemCode(id: Long, code: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertItem(item: TalkItemEntity): Long
 

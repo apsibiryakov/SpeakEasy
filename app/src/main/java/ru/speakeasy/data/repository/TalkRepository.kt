@@ -1,5 +1,6 @@
 package ru.speakeasy.data.repository
 
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.speakeasy.domain.action.CardAction
@@ -83,14 +84,37 @@ class TalkRepository @Inject constructor(
      * Сохраняет или обновляет карточку.
      */
     suspend fun saveItem(item: TalkItemEntity): Long {
-        return dao.insertItem(item)
+        val normalizedCode = item.code?.trim()?.takeIf { it.isNotEmpty() }
+        val itemToSave = item.copy(code = normalizedCode)
+        val savedId = dao.insertItem(itemToSave)
+        if (normalizedCode == null){
+            assignUniqueAutoCode(savedId)
+        }
+        return savedId
     }
+
+    /**
+     * Генерация кода для идентификации карточки из ид с добавлением суффикса при совпадении
+     */
+    private suspend fun assignUniqueAutoCode(itemId: Long){
+        val baseCode = itemId.toString()
+        var candidate = baseCode
+        var suffix = 1
+
+        while (dao.isCodeExists(candidate, itemId)){
+            candidate = "${baseCode}_${suffix}"
+            suffix++
+        }
+        dao.updateItemCode(itemId, candidate)
+    }
+
 
     /**
      * Сохраняет карточку вместе со списком её действий.
      */
+    @Transaction
     suspend fun saveCardWithActions(item: TalkItemEntity, actions: List<CardAction>): Long {
-        val savedCardId = dao.insertItem(item)
+        val savedCardId = saveItem(item)
         val entities = actions.map { action ->
             val updatedAction = when (action) {
                 is SpeakCardAction -> action.copy(talkItemId = savedCardId)
