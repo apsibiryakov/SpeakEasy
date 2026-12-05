@@ -1,37 +1,35 @@
 # SpeakEasy — Контекст разработки
 
 ## О проекте
-Android-приложение для альтернативной и дополнительной коммуникации (АДК / AAC) в альбомной ориентации.
+Android-приложение для альтернативной и дополнительной коммуникации (АДК / AAC) в альбомной ориентации (`sensorLandscape`).
 
 ## Стек и архитектура
 - **Язык / UI:** Kotlin, Jetpack Compose (Material 3), Coil 3
-- **База данных:** Room (SQLite, версия 6)
-- **Сериализация:** `kotlinx-serialization-json` (полиморфные параметры действий)
+- **База данных:** Room (SQLite, версия 7)
+- **Сериализация:** `kotlinx-serialization-json` (полиморфные параметры действий и чтение стартового каталога)
 - **DI:** Hilt (KSP, мультибиндинг `@IntoMap` для `ActionHandler`)
 - **Архитектура:** Clean Architecture + MVVM + Repository + Unidirectional Data Flow (UDF)
 - **Корневой пакет:** `ru.speakeasy`
 
 ## Структура пакетов
-- `ru.speakeasy.data.db` — база данных `AppDatabase` (v6), сущности (`TalkItemEntity` с полем активности `isActive`, `VoiceStrategyEntity`, `CardActionEntity`), проекция `TalkItemEntityWithType`, маппер `CardActionMapper`, DAO и инициализатор стартовых данных `DatabaseSeeder`.
+- `ru.speakeasy.data.db` — база данных `AppDatabase` (v7), сущности (`TalkItemEntity` с уникальным `code` и флагом `isActive`, `VoiceStrategyEntity`, `CardActionEntity`), проекция `TalkItemEntityWithType`, маппер `CardActionMapper`, модель `StarterCatalogItem`, DAO и инициализатор `DatabaseSeeder` (читает `assets/starter_catalog.json`).
 - `ru.speakeasy.data.media` — `MediaStorageManager` (изолированная папка `speakeasy_media` и разрешение `res://...`) и `AudioPlaybackManager` (озвучка через `CUSTOM_RECORDING`, `BUILT_IN_RAW` или `TTS`).
-- `ru.speakeasy.data.repository` — `TalkRepository` и модель `CardDetails`.
+- `ru.speakeasy.data.repository` — `TalkRepository` (включая `assignUniqueAutoCode`) и модель `CardDetails`.
 - `ru.speakeasy.domain.action` — полиморфные действия `CardAction` (`SpeakCardAction`, `LaunchAppCardAction`), обработчики `ActionHandler<T>` и диспетчер `CardActionExecutor`.
 - `ru.speakeasy.di` — модули Hilt (`DatabaseModule`, `ActionModule`).
 - `ru.speakeasy.ui` — `TalkViewModel` (`TalkUiState`), компоненты (`components/TalkCardImage.kt`), экраны (`screens/TalkCardMainScreen.kt`, `screens/TalkCardSimpleScreen.kt`) и тема (`theme/`).
 
-## Текущий статус (Реализовано и покрыто тестами)
-- **Слой данных и бизнес-логика:** полный цикл работы с карточками, медиафайлами, гибридной озвучкой и полиморфными действиями (`TalkItemDaoTest`, `TalkRepositoryTest`, `AudioPlaybackManagerTest`, `CardActionExecutorTest`). Поддержка скрытия карточек (`isActive = false`) без удаления их ресурсов.
-- **Стартовый каталог (`DatabaseSeeder`):** идемпотентное заполнение базы при старте приложения (быстрые фразы «Да», «Нет» и многоуровневые категории «Хочу», «Гулять», «Еда и питьё», «Люди и животные» с активными и скрытыми заготовками).
-- **UI и навигация:**
-    - `TalkViewModel` (`TalkViewModelTest`).
-    - `TalkCardMainScreen`: индикатор `Current Category` с возвратом вверх, горизонтальная сетка в 2 строки, зеленая пунктирная рамка для категорий и сплошная для карточек.
-    - `TalkCardSimpleScreen`: экран фокусировки с кнопкой возврата слева вверху, крупной карточкой по центру (клик по ней повторяет озвучку), кнопкой Play справа вверху, кнопками дополнительных действий и закрытием экрана по свайпу влево или вниз.
-    - UI-тесты Compose с `HiltTestRunner` (`TalkScreensTest`).
+## Текущий статус (Реализовано и протестировано)
+- **Слой данных и бизнес-логика:** полный цикл работы с карточками, уникальными кодами `code` (с защитой от коллизий), флагом видимости `isActive`, медиафайлами, гибридной озвучкой и полиморфными действиями.
+- **Стартовый каталог (`assets/starter_catalog.json` + `DatabaseSeeder`):** декларативное дерево стартовых категорий и карточек с автоматическим поиском картинок `res://card_<code>`.
+- **UI и навигация:** принудительная горизонтальная ориентация `sensorLandscape`, экраны `TalkCardMainScreen` и `TalkCardSimpleScreen` (с закрытием по кнопке назад и жестам свайпа влево/вниз), UI-тесты Compose с `HiltTestRunner`.
 
 ## План следующих шагов
 1. Реализовать режим родителя / редактора карточек (Parental Mode):
-    - Создание и редактирование карточек и категорий, переключение активности (`isActive`).
-    - Выбор картинок из галереи / камеры с копированием в `MediaStorageManager`.
+    - Переход в режим редактирования (например, по долгому нажатию на кнопку настроек/замка).
+    - Просмотр всех карточек уровня (включая скрытые `isActive = false`) и быстрое переключение их активности.
+    - Создание и редактирование карточек и категорий (название, уникальный `code`, родительская папка, порядок).
+    - Выбор картинок из галереи с копированием в `MediaStorageManager`.
     - Запись голоса с микрофона (`AudioRecorderManager`) для стратегии `CUSTOM_RECORDING`.
     - Настройка действий карточки (`SpeakCardAction`, `LaunchAppCardAction`).
 2. Реализовать управление стратегиями озвучки (просмотр и добавление профилей голоса).

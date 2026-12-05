@@ -15,11 +15,13 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index(value = ["parentId"])]
+    indices = [Index(value = ["parentId"]),
+        Index(value = ["code"])]
 )
 data class TalkItemEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val code: String? = null,
     val title: String,
     val parentId: Long? = null,
     val sortOrder: Int = 0,
