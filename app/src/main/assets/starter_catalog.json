@@ -45,12 +45,12 @@
             "speech": "Рисовать"
           },
           {
-            "code": "bear",
+            "code": "bear_game",
             "title": "Медведь",
             "speech": "У медведя во бору"
           },
           {
-            "code": "paints",
+            "code": "paints_game",
             "title": "Краски",
             "speech": "Краски"
           }
@@ -60,7 +60,7 @@
   },
   {
     "code": "walk",
-    "title": "Гулять",
+    "title": "Прогулка",
     "speech": "Гулять",
     "children": [
       {
@@ -138,9 +138,9 @@
     ]
   },
   {
-    "code": "people_animals",
-    "title": "Люди и животные",
-    "speech": "Люди и животные",
+    "code": "people",
+    "title": "Люди",
+    "speech": "Люди",
     "children": [
       {
         "code": "me",
@@ -183,12 +183,19 @@
         "title": "Воспитатель",
         "speech": "Воспитатель",
         "isActive": false
-      },
+      }
+    ]
+  },
+  {
+    "code": "animals",
+    "title": "Животные",
+    "speech": "Животные",
+    "children": [
       {
         "code": "dog",
         "title": "Собака",
         "speech": "Собака",
-        "isActive": false
+        "isActive": true
       }
     ]
   }

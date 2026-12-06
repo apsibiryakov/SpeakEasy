@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Star
@@ -37,9 +38,11 @@ fun TalkCardImage(
             imagePath.isNullOrBlank() -> null
             imagePath.startsWith(MediaStorageManager.RES_PREFIX) -> {
                 val resName = imagePath.removePrefix(MediaStorageManager.RES_PREFIX)
-                val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
+                val resId =
+                    context.resources.getIdentifier(resName, "drawable", context.packageName)
                 if (resId != 0) resId else null
             }
+
             else -> {
                 val file = File(imagePath)
                 if (file.exists()) file else null
@@ -50,7 +53,7 @@ fun TalkCardImage(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+            .background(Color.Transparent),
         contentAlignment = Alignment.Center
     ) {
         if (imageModel != null) {

@@ -1,6 +1,6 @@
 package ru.speakeasy.ui.screens
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,20 +31,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ru.speakeasy.data.db.TalkItemEntityWithType
 import ru.speakeasy.data.db.TalkItemEntity
+import ru.speakeasy.data.db.TalkItemEntityWithType
 import ru.speakeasy.ui.components.TalkCardImage
 
-// Зеленый цвет для пунктирной рамки категорий
-private val CategoryGreenBorder = Color(0xFF2E7D32)
+private val CategoryFolderBorder = Color(0xFF8D7B68)
+private val CategoryFolderFill = Color(0xFFF7F3EE)
+private val CategoryFolderText = Color(0xFF3E362E)
 
 @Composable
 fun TalkCardMainScreen(
@@ -102,7 +100,7 @@ fun TalkCardMainScreen(
                         onClick = { onItemClick(itemWithType) },
                         modifier = Modifier
                             .fillMaxHeight()
-                            .aspectRatio(1.1f) // Удобная пропорция карточки в альбомном режиме
+                            .aspectRatio(1.1f)
                     )
                 }
             }
@@ -121,7 +119,7 @@ private fun CurrentCategoryBadge(
         color = if (isRoot) {
             MaterialTheme.colorScheme.surfaceVariant
         } else {
-            CategoryGreenBorder.copy(alpha = 0.15f)
+            CategoryFolderBorder.copy(alpha = 0.15f)
         },
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
@@ -135,7 +133,7 @@ private fun CurrentCategoryBadge(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Назад",
-                    tint = CategoryGreenBorder,
+                    tint = CategoryFolderBorder,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -144,7 +142,7 @@ private fun CurrentCategoryBadge(
                 text = category?.title ?: "Все карточки",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (isRoot) MaterialTheme.colorScheme.onSurfaceVariant else CategoryGreenBorder
+                color = if (isRoot) MaterialTheme.colorScheme.onSurfaceVariant else CategoryFolderBorder
             )
         }
     }
@@ -157,54 +155,112 @@ private fun TalkGridCard(
     modifier: Modifier = Modifier
 ) {
     val isCategory = itemWithType.isCategory
-    val borderColor = if (isCategory) CategoryGreenBorder else MaterialTheme.colorScheme.outline
 
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-    ) {
-        // Рисуем пунктирную зеленую рамку для категорий и сплошную для карточек
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val strokeWidth = 3.dp.toPx()
-            val pathEffect = if (isCategory) {
-                PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 8.dp.toPx()), 0f)
-            } else {
-                null
-            }
-            drawRoundRect(
-                color = borderColor,
-                style = Stroke(width = strokeWidth, pathEffect = pathEffect),
-                cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
-            )
-        }
-
+    if (isCategory) {
+        // Дизайн категории: папка с корешком сверху и мягкой заливкой
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = modifier
+                .clip(
+                    RoundedCornerShape(
+                        topStart = 12.dp,
+                        topEnd = 16.dp,
+                        bottomStart = 16.dp,
+                        bottomEnd = 16.dp
+                    )
+                )
+                .clickable(onClick = onClick)
         ) {
-            TalkCardImage(
-                imagePath = itemWithType.item.imagePath,
-                contentDescription = itemWithType.item.title,
-                isCategory = isCategory,
+            // Верхний корешок папки
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.42f)
+                        .height(12.dp)
+                        .background(
+                            color = CategoryFolderBorder,
+                            shape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
+                        )
+                )
+            }
+
+            // Основное тело папки
+            Surface(
+                shape = RoundedCornerShape(
+                    topStart = 0.dp,
+                    topEnd = 16.dp,
+                    bottomStart = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = CategoryFolderFill,
+                border = BorderStroke(2.dp, CategoryFolderBorder),
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TalkCardImage(
+                        imagePath = itemWithType.item.imagePath,
+                        contentDescription = itemWithType.item.title,
+                        isCategory = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = itemWithType.item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = CategoryFolderText
+                    )
+                }
+            }
+        }
+    } else {
+        // Дизайн обычной карточки: чистый белый фон и ровная сплошная рамка
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 2.dp,
+            modifier = modifier
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onClick)
+        ) {
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = itemWithType.item.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+                    .fillMaxSize()
+                    .padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                TalkCardImage(
+                    imagePath = itemWithType.item.imagePath,
+                    contentDescription = itemWithType.item.title,
+                    isCategory = false,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = itemWithType.item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }
